@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海底居住区｜共有掲示板</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#06171f; --panel:#0b2731; --line:#28515b;
+  --text:#d9f2f3; --muted:#83aeb3; --accent:#9ccdd1;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;
+  line-height:1.7;
+}
+main { max-width:680px; margin:auto; padding:34px 18px 30px; }
+header { text-align:center; padding:22px 0 28px; }
+h1 { font-size:27px; font-weight:500; letter-spacing:.18em; margin:0 0 5px; }
+.subtitle { color:var(--muted); letter-spacing:.18em; font-size:12px; }
+.notice {
+  border:1px solid var(--line); padding:13px 15px;
+  color:var(--muted); font-size:13px; margin-bottom:24px;
+  background:#09212a;
+}
+h2 { font-size:15px; font-weight:500; letter-spacing:.12em; margin:0 0 13px; }
+.panel {
+  background:var(--panel); border:1px solid var(--line);
+  padding:17px; margin-bottom:25px;
+}
+input, textarea, select {
+  width:100%; background:#061b23; border:1px solid var(--line);
+  color:var(--text); padding:12px; border-radius:3px;
+  font:inherit; margin-bottom:11px;
+}
+textarea { min-height:110px; resize:vertical; }
+button {
+  background:#9ccdd1; color:#08212a; border:0;
+  padding:10px 18px; border-radius:3px; font:inherit;
+  cursor:pointer;
+}
+button:disabled { opacity:.5; }
+.post {
+  background:var(--panel); border:1px solid var(--line);
+  padding:17px; margin-bottom:13px;
+}
+.post-head { display:flex; justify-content:space-between; gap:10px; }
+.nickname { color:var(--accent); font-size:14px; }
+.meta { color:var(--muted); font-size:11px; }
+.category { color:var(--muted); font-size:11px; border:1px solid var(--line); padding:2px 8px; }
+.post-body { white-space:pre-wrap; overflow-wrap:anywhere; margin:13px 0; }
+.reply-list { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; }
+.reply { border-left:2px solid var(--line); padding:4px 0 4px 12px; margin:9px 0; }
+.reply-form { margin-top:13px; }
+.reply-form textarea { min-height:65px; }
+.small { font-size:12px; color:var(--muted); }
+#status { color:var(--muted); font-size:13px; margin:10px 0; }
+.ad {
+  margin-top:42px; border:1px solid var(--line); padding:17px;
+  text-align:center; color:var(--muted); font-size:11px; letter-spacing:.15em;
+}
+footer { text-align:center; color:#52777d; font-size:11px; margin-top:24px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>海底居住区</h1>
+  <div class="subtitle">共有掲示板</div>
+</header>
+<div class="notice">
+  海底居住区の共有掲示板です。<br>
+  住民同士の連絡や、日々の出来事などにご利用ください。
+</div>
+<section class="panel">
+  <h2>新しい投稿</h2>
+  <form id="post-form">
+    <select id="nickname">
+      <option>とある居住者</option>
+      <option>深度120</option>
+      <option>眠る魚</option>
+      <option>月と6ペンス</option>
+    </select>
+    <select id="category">
+      <option>雑談</option>
+      <option>お知らせ</option>
+      <option>譲渡・交換</option>
+      <option>質問</option>
+      <option>落とし物</option>
+    </select>
+    <textarea id="body" maxlength="2000" placeholder="ここに投稿内容を入力してください。" required></textarea>
+    <button id="post-button" type="submit">投稿する</button>
+  </form>
+  <div id="status"></div>
+</section>
+<section>
+  <h2>居住区の掲示板</h2>
+  <div id="posts"><p class="small">投稿を読み込んでいます……</p></div>
+</section>
+<div class="ad">居住区内広告</div>
+<footer>海底通信｜海底居住区</footer>
+</main>
+<script>
+const SUPABASE_URL = "https://qjiphuhkooytuwoclavp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8SDhD4A6HJ1qmmQbY1m4NQ_a2M9IJAW";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const postsArea = document.getElementById("posts");
+const statusArea = document.getElementById("status");
+
+function el(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+function dateText(value) {
+  return new Date(value).toLocaleString("ja-JP", {
+    year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit"
+  });
+}
+async function loadPosts() {
+  postsArea.replaceChildren(el("p","small","投稿を読み込んでいます……"));
+  const { data, error } = await db.from("posts")
+    .select("*").order("created_at", {ascending:false});
+  if (error) {
+    postsArea.replaceChildren(el("p","small","読み込みに失敗しました。時間をおいて再読み込みしてください。"));
+    console.error(error);
+    return;
+  }
+  postsArea.replaceChildren();
+  if (!data.length) {
+    postsArea.append(el("p","small","まだ投稿はありません。最初の投稿をお待ちしています。"));
+    return;
+  }
+  for (const post of data) {
+    const card = el("article","post");
+    const head = el("div","post-head");
+    head.append(el("span","nickname",post.nickname));
+    head.append(el("span","category",post.category));
+    card.append(head);
+    card.append(el("div","meta",dateText(post.created_at)));
+    card.append(el("div","post-body",post.body));
+    const replyList = el("div","reply-list");
+    replyList.append(el("div","small","返信"));
+    const { data: replies, error: replyError } = await db.from("replies")
+      .select("*").eq("post_id",post.id).order("created_at",{ascending:true});
+    if (!replyError && replies.length) {
+      for (const reply of replies) {
+        const item = el("div","reply");
+        item.append(el("div","nickname",reply.nickname));
+        item.append(el("div","meta",dateText(reply.created_at)));
+        item.append(el("div","post-body",reply.body));
+        replyList.append(item);
+      }
+    } else if (!replies || !replies.length) {
+      replyList.append(el("p","small","返信はまだありません。"));
+    }
+    const form = el("form","reply-form");
+    const name = document.createElement("select");
+    name.innerHTML = '<option>とある居住者</option><option>深度120</option><option>眠る魚</option><option>月と6ペンス</option>';
+    const message = document.createElement("textarea");
+    message.placeholder = "返信を書く";
+    message.maxLength = 1000;
+    message.required = true;
+    const send = el("button","","返信する");
+    send.type = "submit";
+    form.append(name,message,send);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      send.disabled = true;
+      const { error } = await db.from("replies").insert({
+        post_id:post.id, nickname:name.value, body:message.value.trim()
+      });
+      if (error) {
+        alert("返信できませんでした。時間をおいてお試しください。");
+        console.error(error);
+        send.disabled = false;
+      } else {
+        await loadPosts();
+      }
+    });
+    replyList.append(form);
+    card.append(replyList);
+    postsArea.append(card);
+  }
+}
+document.getElementById("post-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = document.getElementById("post-button");
+  const body = document.getElementById("body").value.trim();
+  if (!body) return;
+  button.disabled = true;
+  statusArea.textContent = "投稿しています……";
+  const { error } = await db.from("posts").insert({
+    nickname:document.getElementById("nickname").value,
+    category:document.getElementById("category").value,
+    body
+  });
+  if (error) {
+    statusArea.textContent = "投稿できませんでした。時間をおいてお試しください。";
+    console.error(error);
+  } else {
+    document.getElementById("body").value = "";
+    statusArea.textContent = "投稿しました。";
+    await loadPosts();
+  }
+  button.disabled = false;
+});
+loadPosts();
+</script>
+</body>
+</html>

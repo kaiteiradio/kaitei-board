@@ -137,9 +137,7 @@ button.danger {
   font-size:13px;
   margin:10px 0;
 }
-.admin-action {
-  margin-top:9px;
-}
+.admin-action { margin-top:9px; }
 .ad {
   margin-top:42px;
   border:1px solid var(--line);
@@ -225,9 +223,9 @@ footer {
   </div>
 </section>
 
+<!-- 海底居住区・下部広告 -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6073639899739239"
      crossorigin="anonymous"></script>
-<!-- 海底居住区・下部広告 -->
 <ins class="adsbygoogle"
      style="display:block"
      data-ad-client="ca-pub-6073639899739239"
@@ -235,7 +233,7 @@ footer {
      data-ad-format="auto"
      data-full-width-responsive="true"></ins>
 <script>
-     (adsbygoogle = window.adsbygoogle || []).push({});
+  (adsbygoogle = window.adsbygoogle || []).push({});
 </script>
 
 <footer>
@@ -274,6 +272,7 @@ const adminStatus = document.getElementById("admin-status");
 
 let isAdmin = false;
 let currentSession = null;
+let loadRequest = 0;
 
 function el(tag, className, value) {
   const node = document.createElement(tag);
@@ -330,6 +329,8 @@ async function checkAdmin() {
 }
 
 async function loadPosts() {
+  const requestId = ++loadRequest;
+
   postsArea.replaceChildren(
     el("p","small","投稿を読み込んでいます……")
   );
@@ -338,6 +339,8 @@ async function loadPosts() {
     .from("posts")
     .select("*")
     .order("created_at",{ascending:false});
+
+  if (requestId !== loadRequest) return;
 
   if (error) {
     postsArea.replaceChildren(
@@ -357,6 +360,8 @@ async function loadPosts() {
   }
 
   for (const post of data) {
+    if (requestId !== loadRequest) return;
+
     const card = el("article","post");
     const head = el("div","post-head");
 
@@ -394,6 +399,8 @@ async function loadPosts() {
       .select("*")
       .eq("post_id",post.id)
       .order("created_at",{ascending:true});
+
+    if (requestId !== loadRequest) return;
 
     if (replyError) {
       replyList.append(el("p","small","返信を読み込めませんでした。"));
@@ -596,11 +603,12 @@ document.getElementById("admin-backup").addEventListener("click",async () => {
   adminStatus.textContent = "バックアップファイルを作成しました。";
 });
 
-db.auth.onAuthStateChange(async () => {
-  await checkAdmin();
-  await loadPosts();
+/* 認証状態の変化では管理者表示だけ更新する */
+db.auth.onAuthStateChange(() => {
+  checkAdmin();
 });
 
+/* 初回読み込みはここから一度だけ行う */
 async function start() {
   await checkAdmin();
   await loadPosts();

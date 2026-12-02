@@ -71,7 +71,14 @@ footer { text-align:center; color:#52777d; font-size:11px; margin-top:24px; }
   <h1>海底居住区</h1>
   <div class="subtitle">共有掲示板</div>
 </header>
-<div class="notice">
+  <section class="panel" id="admin-panel">
+  <h2>管理者ログイン</h2>
+  <input id="admin-email" type="email" placeholder="管理者メールアドレス">
+  <input id="admin-password" type="password" placeholder="パスワード">
+  <button id="admin-login">ログイン</button>
+  <button id="admin-logout" hidden>ログアウト</button>
+  <p id="admin-status" class="small"></p>
+</section><div class="notice">
   海底居住区の共有掲示板です。<br>
   住民同士の連絡や、日々の出来事などにご利用ください。
 </div>
@@ -144,6 +151,22 @@ async function loadPosts() {
     card.append(head);
     card.append(el("div","meta",dateText(post.created_at)));
     card.append(el("div","post-body",post.body));
+    if (isAdmin) {
+  const del = el("button", "", "この投稿を削除");
+  del.addEventListener("click", async () => {
+    if (!confirm("この投稿を削除しますか？")) return;
+
+    const { error } = await db.from("posts").delete().eq("id", post.id);
+
+    if (error) {
+      alert("削除できませんでした。");
+      console.error(error);
+    } else {
+      await loadPosts();
+    }
+  });
+  card.append(del);
+}
     const replyList = el("div","reply-list");
     replyList.append(el("div","small","返信"));
     const { data: replies, error: replyError } = await db.from("replies")
@@ -154,6 +177,22 @@ async function loadPosts() {
         item.append(el("div","nickname",reply.nickname));
         item.append(el("div","meta",dateText(reply.created_at)));
         item.append(el("div","post-body",reply.body));
+        if (isAdmin) {
+  const delReply = el("button", "", "この返信を削除");
+  delReply.addEventListener("click", async () => {
+    if (!confirm("この返信を削除しますか？")) return;
+
+    const { error } = await db.from("replies").delete().eq("id", reply.id);
+
+    if (error) {
+      alert("削除できませんでした。");
+      console.error(error);
+    } else {
+      await loadPosts();
+    }
+  });
+  item.append(delReply);
+}
         replyList.append(item);
       }
     } else if (!replies || !replies.length) {
@@ -211,6 +250,60 @@ document.getElementById("post-form").addEventListener("submit", async (event) =>
   button.disabled = false;
 });
 loadPosts();
+let isAdmin = false;
+
+async function checkAdmin() {
+  const { data: { session } } = await db.auth.getSession();
+
+  if (!session) {
+    isAdmin = false;
+    updateAdminUI();
+    return;
+  }
+
+  const { data, error } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", session.user.id);
+
+  isAdmin = !error && data && data.length > 0;
+  updateAdminUI();
+  await loadPosts();
+}
+
+function updateAdminUI() {
+  document.getElementById("admin-email").hidden = isAdmin;
+  document.getElementById("admin-password").hidden = isAdmin;
+  document.getElementById("admin-login").hidden = isAdmin;
+  document.getElementById("admin-logout").hidden = !isAdmin;
+
+  document.getElementById("admin-status").textContent =
+    isAdmin ? "管理者としてログイン中です。" : "管理者専用画面";
+}
+
+document.getElementById("admin-login").addEventListener("click", async () => {
+  const email = document.getElementById("admin-email").value;
+  const password = document.getElementById("admin-password").value;
+
+  const { error } = await db.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    document.getElementById("admin-status").textContent =
+      "ログインできませんでした。入力内容を確認してください。";
+    return;
+  }
+
+  await checkAdmin();
+});
+
+document.getElementById("admin-logout").addEventListener("click", async () => {
+  await db.auth.signOut();
+  isAdmin = false;
+  updateAdminUI();
+  await loadPosts();
+});
+
+checkAdmin();
 </script>
 </body>
 </html>

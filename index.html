@@ -8,61 +8,179 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --bg:#06171f; --panel:#0b2731; --line:#28515b;
-  --text:#d9f2f3; --muted:#83aeb3; --accent:#9ccdd1;
+  --bg:#06171f;
+  --panel:#0b2731;
+  --line:#28515b;
+  --text:#d9f2f3;
+  --muted:#83aeb3;
+  --accent:#9ccdd1;
 }
 * { box-sizing:border-box; }
 body {
-  margin:0; background:var(--bg); color:var(--text);
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;
   line-height:1.7;
 }
-main { max-width:680px; margin:auto; padding:34px 18px 30px; }
-header { text-align:center; padding:22px 0 28px; }
-h1 { font-size:27px; font-weight:500; letter-spacing:.18em; margin:0 0 5px; }
-.subtitle { color:var(--muted); letter-spacing:.18em; font-size:12px; }
+main {
+  max-width:680px;
+  margin:auto;
+  padding:34px 18px 30px;
+}
+header {
+  text-align:center;
+  padding:22px 0 28px;
+}
+h1 {
+  font-size:27px;
+  font-weight:500;
+  letter-spacing:.18em;
+  margin:0 0 5px;
+}
+.subtitle {
+  color:var(--muted);
+  letter-spacing:.18em;
+  font-size:12px;
+}
 .notice {
-  border:1px solid var(--line); padding:13px 15px;
-  color:var(--muted); font-size:13px; margin-bottom:24px;
+  border:1px solid var(--line);
+  padding:13px 15px;
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:24px;
   background:#09212a;
 }
-h2 { font-size:15px; font-weight:500; letter-spacing:.12em; margin:0 0 13px; }
-.panel {
-  background:var(--panel); border:1px solid var(--line);
-  padding:17px; margin-bottom:25px;
+h2 {
+  font-size:15px;
+  font-weight:500;
+  letter-spacing:.12em;
+  margin:0 0 13px;
 }
-input, textarea, select {
-  width:100%; background:#061b23; border:1px solid var(--line);
-  color:var(--text); padding:12px; border-radius:3px;
-  font:inherit; margin-bottom:11px;
+.panel,.post {
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:17px;
 }
-textarea { min-height:110px; resize:vertical; }
+.panel { margin-bottom:25px; }
+input,textarea,select {
+  width:100%;
+  background:#061b23;
+  border:1px solid var(--line);
+  color:var(--text);
+  padding:12px;
+  border-radius:3px;
+  font:inherit;
+  margin-bottom:11px;
+}
+textarea {
+  min-height:110px;
+  resize:vertical;
+}
 button {
-  background:#9ccdd1; color:#08212a; border:0;
-  padding:10px 18px; border-radius:3px; font:inherit;
+  background:var(--accent);
+  color:#08212a;
+  border:0;
+  padding:10px 18px;
+  border-radius:3px;
+  font:inherit;
   cursor:pointer;
 }
 button:disabled { opacity:.5; }
-.post {
-  background:var(--panel); border:1px solid var(--line);
-  padding:17px; margin-bottom:13px;
+button.danger {
+  background:#74464b;
+  color:white;
 }
-.post-head { display:flex; justify-content:space-between; gap:10px; }
-.nickname { color:var(--accent); font-size:14px; }
-.meta { color:var(--muted); font-size:11px; }
-.category { color:var(--muted); font-size:11px; border:1px solid var(--line); padding:2px 8px; }
-.post-body { white-space:pre-wrap; overflow-wrap:anywhere; margin:13px 0; }
-.reply-list { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; }
-.reply { border-left:2px solid var(--line); padding:4px 0 4px 12px; margin:9px 0; }
+.post { margin-bottom:13px; }
+.post-head {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+.nickname {
+  color:var(--accent);
+  font-size:14px;
+}
+.meta {
+  color:var(--muted);
+  font-size:11px;
+}
+.category {
+  color:var(--muted);
+  font-size:11px;
+  border:1px solid var(--line);
+  padding:2px 8px;
+}
+.post-body {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  margin:13px 0;
+}
+.reply-list {
+  border-top:1px solid var(--line);
+  margin-top:14px;
+  padding-top:12px;
+}
+.reply {
+  border-left:2px solid var(--line);
+  padding:4px 0 4px 12px;
+  margin:9px 0;
+}
 .reply-form { margin-top:13px; }
 .reply-form textarea { min-height:65px; }
-.small { font-size:12px; color:var(--muted); }
-#status { color:var(--muted); font-size:13px; margin:10px 0; }
-.ad {
-  margin-top:42px; border:1px solid var(--line); padding:17px;
-  text-align:center; color:var(--muted); font-size:11px; letter-spacing:.15em;
+.small {
+  font-size:12px;
+  color:var(--muted);
 }
-footer { text-align:center; color:#52777d; font-size:11px; margin-top:24px; }
+#status {
+  color:var(--muted);
+  font-size:13px;
+  margin:10px 0;
+}
+.admin-action {
+  margin-top:9px;
+}
+.ad {
+  margin-top:42px;
+  border:1px solid var(--line);
+  padding:22px 17px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:.15em;
+  min-height:85px;
+}
+.ad small {
+  display:block;
+  margin-top:5px;
+  letter-spacing:normal;
+}
+footer {
+  text-align:center;
+  color:#52777d;
+  font-size:11px;
+  margin-top:24px;
+}
+.admin-entry {
+  margin-top:28px;
+  text-align:center;
+}
+.admin-entry summary {
+  display:inline-block;
+  color:#52777d;
+  font-size:10px;
+  cursor:pointer;
+  letter-spacing:.1em;
+  padding:5px 10px;
+}
+.admin-box {
+  text-align:left;
+  margin-top:12px;
+  padding:15px;
+  border:1px solid var(--line);
+  background:#09212a;
+}
+[hidden] { display:none !important; }
 </style>
 </head>
 <body>
@@ -71,17 +189,12 @@ footer { text-align:center; color:#52777d; font-size:11px; margin-top:24px; }
   <h1>海底居住区</h1>
   <div class="subtitle">共有掲示板</div>
 </header>
-  <section class="panel" id="admin-panel">
-  <h2>管理者ログイン</h2>
-  <input id="admin-email" type="email" placeholder="管理者メールアドレス">
-  <input id="admin-password" type="password" placeholder="パスワード">
-  <button id="admin-login">ログイン</button>
-  <button id="admin-logout" hidden>ログアウト</button>
-  <p id="admin-status" class="small"></p>
-</section><div class="notice">
+
+<div class="notice">
   海底居住区の共有掲示板です。<br>
   住民同士の連絡や、日々の出来事などにご利用ください。
 </div>
+
 <section class="panel">
   <h2>新しい投稿</h2>
   <form id="post-form">
@@ -98,24 +211,62 @@ footer { text-align:center; color:#52777d; font-size:11px; margin-top:24px; }
       <option>質問</option>
       <option>落としもの</option>
     </select>
-    <textarea id="body" maxlength="2000" placeholder="ここに投稿内容を入力してください。" required></textarea>
+    <textarea id="body" maxlength="2000"
+      placeholder="ここに投稿内容を入力してください。" required></textarea>
     <button id="post-button" type="submit">投稿する</button>
   </form>
   <div id="status"></div>
 </section>
+
 <section>
   <h2>居住区の掲示板</h2>
-  <div id="posts"><p class="small">投稿を読み込んでいます……</p></div>
+  <div id="posts">
+    <p class="small">投稿を読み込んでいます……</p>
+  </div>
 </section>
-<div class="ad">居住区内広告</div>
-<footer>海底通信｜海底居住区</footer>
+
+<!-- 広告スペース -->
+<div class="ad">
+  広告
+  <small>広告掲載スペース</small>
+</div>
+
+<footer>
+  海底通信｜海底居住区
+
+  <details class="admin-entry" id="admin-panel">
+    <summary>管理者入口</summary>
+    <div class="admin-box">
+      <h2>管理者ログイン</h2>
+      <input id="admin-email" type="email"
+        placeholder="管理者メールアドレス">
+      <input id="admin-password" type="password"
+        placeholder="パスワード">
+      <button id="admin-login" type="button">ログイン</button>
+      <button id="admin-logout" type="button" hidden>ログアウト</button>
+      <button id="admin-backup" type="button" hidden>
+        投稿・返信をバックアップ
+      </button>
+      <p id="admin-status" class="small"></p>
+    </div>
+  </details>
+</footer>
 </main>
+
 <script>
-const SUPABASE_URL = "https://qjiphuhkooytuwoclavp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_8SDhD4A6HJ1qmmQbY1m4NQ_a2M9IJAW";
+const SUPABASE_URL =
+  "https://qjiphuhkooytuwoclavp.supabase.co";
+const SUPABASE_KEY =
+  "sb_publishable_8SDhD4A6HJ1qmmQbY1m4NQ_a2M9IJAW";
+
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const postsArea = document.getElementById("posts");
 const statusArea = document.getElementById("status");
+const adminStatus = document.getElementById("admin-status");
+
+let isAdmin = false;
+let currentSession = null;
 
 function el(tag, className, value) {
   const node = document.createElement(tag);
@@ -123,97 +274,188 @@ function el(tag, className, value) {
   if (value !== undefined) node.textContent = value;
   return node;
 }
+
 function dateText(value) {
   return new Date(value).toLocaleString("ja-JP", {
-    year:"numeric", month:"2-digit", day:"2-digit",
-    hour:"2-digit", minute:"2-digit"
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit",
+    hour:"2-digit",
+    minute:"2-digit"
   });
 }
+
+function updateAdminUI() {
+  const loggedIn = !!currentSession;
+
+  document.getElementById("admin-email").hidden = isAdmin;
+  document.getElementById("admin-password").hidden = isAdmin;
+  document.getElementById("admin-login").hidden = isAdmin;
+  document.getElementById("admin-logout").hidden = !loggedIn;
+  document.getElementById("admin-backup").hidden = !isAdmin;
+
+  if (isAdmin) {
+    adminStatus.textContent = "管理者としてログイン中です。";
+  } else if (loggedIn) {
+    adminStatus.textContent = "このアカウントには管理者権限がありません。";
+  } else {
+    adminStatus.textContent = "管理者専用入口";
+  }
+}
+
+async function checkAdmin() {
+  const { data: { session }, error: sessionError } =
+    await db.auth.getSession();
+
+  currentSession = sessionError ? null : session;
+  isAdmin = false;
+
+  if (currentSession) {
+    const { data, error } = await db
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", currentSession.user.id);
+
+    isAdmin = !error && !!data && data.length > 0;
+  }
+
+  updateAdminUI();
+}
+
 async function loadPosts() {
-  postsArea.replaceChildren(el("p","small","投稿を読み込んでいます……"));
-  const { data, error } = await db.from("posts")
-    .select("*").order("created_at", {ascending:false});
+  postsArea.replaceChildren(
+    el("p","small","投稿を読み込んでいます……")
+  );
+
+  const { data, error } = await db
+    .from("posts")
+    .select("*")
+    .order("created_at",{ascending:false});
+
   if (error) {
-    postsArea.replaceChildren(el("p","small","読み込みに失敗しました。時間をおいて再読み込みしてください。"));
+    postsArea.replaceChildren(
+      el("p","small","読み込みに失敗しました。時間をおいて再読み込みしてください。")
+    );
     console.error(error);
     return;
   }
+
   postsArea.replaceChildren();
+
   if (!data.length) {
-    postsArea.append(el("p","small","まだ投稿はありません。最初の投稿をお待ちしています。"));
+    postsArea.append(
+      el("p","small","まだ投稿はありません。最初の投稿をお待ちしています。")
+    );
     return;
   }
+
   for (const post of data) {
     const card = el("article","post");
     const head = el("div","post-head");
+
     head.append(el("span","nickname",post.nickname));
     head.append(el("span","category",post.category));
     card.append(head);
     card.append(el("div","meta",dateText(post.created_at)));
     card.append(el("div","post-body",post.body));
+
     if (isAdmin) {
-  const del = el("button", "", "この投稿を削除");
-  del.addEventListener("click", async () => {
-    if (!confirm("この投稿を削除しますか？")) return;
+      const del = el("button","danger admin-action","この投稿を削除");
+      del.addEventListener("click",async () => {
+        if (!confirm("この投稿を削除しますか？")) return;
 
-    const { error } = await db.from("posts").delete().eq("id", post.id);
+        const { error } = await db
+          .from("posts")
+          .delete()
+          .eq("id",post.id);
 
-    if (error) {
-      alert("削除できませんでした。");
-      console.error(error);
-    } else {
-      await loadPosts();
+        if (error) {
+          alert("削除できませんでした。");
+          console.error(error);
+        } else {
+          await loadPosts();
+        }
+      });
+      card.append(del);
     }
-  });
-  card.append(del);
-}
+
     const replyList = el("div","reply-list");
     replyList.append(el("div","small","返信"));
-    const { data: replies, error: replyError } = await db.from("replies")
-      .select("*").eq("post_id",post.id).order("created_at",{ascending:true});
-    if (!replyError && replies.length) {
+
+    const { data: replies, error: replyError } = await db
+      .from("replies")
+      .select("*")
+      .eq("post_id",post.id)
+      .order("created_at",{ascending:true});
+
+    if (replyError) {
+      replyList.append(el("p","small","返信を読み込めませんでした。"));
+    } else if (replies.length) {
       for (const reply of replies) {
         const item = el("div","reply");
         item.append(el("div","nickname",reply.nickname));
         item.append(el("div","meta",dateText(reply.created_at)));
         item.append(el("div","post-body",reply.body));
+
         if (isAdmin) {
-  const delReply = el("button", "", "この返信を削除");
-  delReply.addEventListener("click", async () => {
-    if (!confirm("この返信を削除しますか？")) return;
+          const delReply = el("button","danger admin-action","この返信を削除");
+          delReply.addEventListener("click",async () => {
+            if (!confirm("この返信を削除しますか？")) return;
 
-    const { error } = await db.from("replies").delete().eq("id", reply.id);
+            const { error } = await db
+              .from("replies")
+              .delete()
+              .eq("id",reply.id);
 
-    if (error) {
-      alert("削除できませんでした。");
-      console.error(error);
-    } else {
-      await loadPosts();
-    }
-  });
-  item.append(delReply);
-}
+            if (error) {
+              alert("削除できませんでした。");
+              console.error(error);
+            } else {
+              await loadPosts();
+            }
+          });
+          item.append(delReply);
+        }
+
         replyList.append(item);
       }
-    } else if (!replies || !replies.length) {
+    } else {
       replyList.append(el("p","small","返信はまだありません。"));
     }
+
     const form = el("form","reply-form");
     const name = document.createElement("select");
-    name.innerHTML = '<option>居住者</option><option>深度120</option><option>眠る魚</option><option>月と6ペンス</option>';
+
+    for (const nickname of ["居住者","深度120","眠る魚","月と6ペンス"]) {
+      const option = document.createElement("option");
+      option.textContent = nickname;
+      name.append(option);
+    }
+
     const message = document.createElement("textarea");
     message.placeholder = "返信を書く";
     message.maxLength = 1000;
     message.required = true;
+
     const send = el("button","","返信する");
     send.type = "submit";
+
     form.append(name,message,send);
-    form.addEventListener("submit", async (event) => {
+
+    form.addEventListener("submit",async (event) => {
       event.preventDefault();
+
+      const body = message.value.trim();
+      if (!body) return;
+
       send.disabled = true;
+
       const { error } = await db.from("replies").insert({
-        post_id:post.id, nickname:name.value, body:message.value.trim()
+        post_id:post.id,
+        nickname:name.value,
+        body
       });
+
       if (error) {
         alert("返信できませんでした。時間をおいてお試しください。");
         console.error(error);
@@ -222,23 +464,30 @@ async function loadPosts() {
         await loadPosts();
       }
     });
+
     replyList.append(form);
     card.append(replyList);
     postsArea.append(card);
   }
 }
-document.getElementById("post-form").addEventListener("submit", async (event) => {
+
+document.getElementById("post-form").addEventListener("submit",async (event) => {
   event.preventDefault();
+
   const button = document.getElementById("post-button");
   const body = document.getElementById("body").value.trim();
+
   if (!body) return;
+
   button.disabled = true;
   statusArea.textContent = "投稿しています……";
+
   const { error } = await db.from("posts").insert({
     nickname:document.getElementById("nickname").value,
     category:document.getElementById("category").value,
     body
   });
+
   if (error) {
     statusArea.textContent = "投稿できませんでした。時間をおいてお試しください。";
     console.error(error);
@@ -247,63 +496,110 @@ document.getElementById("post-form").addEventListener("submit", async (event) =>
     statusArea.textContent = "投稿しました。";
     await loadPosts();
   }
+
   button.disabled = false;
 });
-loadPosts();
-let isAdmin = false;
 
-async function checkAdmin() {
-  const { data: { session } } = await db.auth.getSession();
+document.getElementById("admin-login").addEventListener("click",async () => {
+  const email = document.getElementById("admin-email").value.trim();
+  const password = document.getElementById("admin-password").value;
 
-  if (!session) {
-    isAdmin = false;
-    updateAdminUI();
+  if (!email || !password) {
+    adminStatus.textContent = "メールアドレスとパスワードを入力してください。";
     return;
   }
 
-  const { data, error } = await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", session.user.id);
-
-  isAdmin = !error && data && data.length > 0;
-  updateAdminUI();
-  await loadPosts();
-}
-
-function updateAdminUI() {
-  document.getElementById("admin-email").hidden = isAdmin;
-  document.getElementById("admin-password").hidden = isAdmin;
-  document.getElementById("admin-login").hidden = isAdmin;
-  document.getElementById("admin-logout").hidden = !isAdmin;
-
-  document.getElementById("admin-status").textContent =
-    isAdmin ? "管理者としてログイン中です。" : "管理者専用画面";
-}
-
-document.getElementById("admin-login").addEventListener("click", async () => {
-  const email = document.getElementById("admin-email").value;
-  const password = document.getElementById("admin-password").value;
-
-  const { error } = await db.auth.signInWithPassword({ email, password });
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
 
   if (error) {
-    document.getElementById("admin-status").textContent =
-      "ログインできませんでした。入力内容を確認してください。";
+    adminStatus.textContent = "ログインできませんでした。入力内容を確認してください。";
+    console.error(error);
     return;
   }
 
   await checkAdmin();
+
+  if (isAdmin) {
+    document.getElementById("admin-panel").open = true;
+    await loadPosts();
+  }
 });
 
-document.getElementById("admin-logout").addEventListener("click", async () => {
+document.getElementById("admin-logout").addEventListener("click",async () => {
   await db.auth.signOut();
+  currentSession = null;
   isAdmin = false;
   updateAdminUI();
   await loadPosts();
 });
 
-checkAdmin();
+document.getElementById("admin-backup").addEventListener("click",async () => {
+  if (!isAdmin) return;
+
+  adminStatus.textContent = "バックアップを作成しています……";
+
+  const { data: posts, error: postsError } = await db
+    .from("posts")
+    .select("*")
+    .order("created_at",{ascending:true});
+
+  if (postsError) {
+    adminStatus.textContent = "投稿の取得に失敗しました。";
+    console.error(postsError);
+    return;
+  }
+
+  const { data: replies, error: repliesError } = await db
+    .from("replies")
+    .select("*")
+    .order("created_at",{ascending:true});
+
+  if (repliesError) {
+    adminStatus.textContent = "返信の取得に失敗しました。";
+    console.error(repliesError);
+    return;
+  }
+
+  const backup = {
+    exported_at:new Date().toISOString(),
+    posts,
+    replies
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(backup,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const date = new Date().toISOString().slice(0,10);
+
+  link.href = url;
+  link.download = "kaitei-board-backup-" + date + ".json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+
+  adminStatus.textContent = "バックアップファイルを作成しました。";
+});
+
+db.auth.onAuthStateChange(async () => {
+  await checkAdmin();
+  await loadPosts();
+});
+
+async function start() {
+  await checkAdmin();
+  await loadPosts();
+}
+
+start();
 </script>
 </body>
 </html>
